@@ -1,512 +1,114 @@
 <!DOCTYPE html>
 
-<html lang="fr" dir="ltr">
+<html lang="ar" dir="rtl">
 
 <head>
 
 <meta charset="UTF-8">
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
 <title>Study Library</title>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 
-* {
+*{box-sizing:border-box;margin:0;padding:0}
 
-    margin: 0;
+body{font-family:Arial,sans-serif;background:#f1f5f9;color:#17243a;line-height:1.6}
 
-    padding: 0;
+header{background:#102d50;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 
-    box-sizing: border-box;
+.logo{font-size:23px;font-weight:bold;color:#52d7ed}
 
-}
+.container{max-width:1050px;margin:auto;padding:24px 16px}
 
-body {
+button{cursor:pointer;border:0;border-radius:8px;padding:11px 16px;font-size:14px}
 
-    font-family: Arial, sans-serif;
+button:disabled{opacity:.55;cursor:not-allowed}
 
-    background: #f3f6fb;
+.primary{background:#087e9b;color:white}
 
-    color: #17243a;
+.secondary{background:#e8f1f5;color:#164d7c}
 
-}
+.danger{background:#dc4654;color:white}
 
-header {
+.panel,.card{background:white;border-radius:14px;padding:22px;margin-bottom:20px;box-shadow:0 3px 14px #00000008}
 
-    background: #102d50;
+.panel{max-width:480px;margin:35px auto}
 
-    color: white;
+h1,h2{color:#164d7c;margin-bottom:15px}
 
-    padding: 20px 6%;
+h1{font-size:25px}
 
-    display: flex;
+h2{font-size:21px}
 
-    align-items: center;
+label{display:block;font-weight:bold;margin:12px 0 6px}
 
-    justify-content: space-between;
+input,select{width:100%;padding:13px;border:1px solid #d7e0e9;border-radius:8px;font-size:15px;background:white}
 
-    flex-wrap: wrap;
+.hero{background:linear-gradient(120deg,#164d7c,#087e9b);color:white;padding:25px;border-radius:14px;margin-bottom:20px}
 
-    gap: 15px;
+.hero h1{color:white}
 
-}
+.hero p{margin-bottom:8px}
 
-.logo {
+.muted{color:#718096;font-size:13px;margin-top:10px}
 
-    font-size: 23px;
+.status{margin-top:12px;font-size:14px;overflow-wrap:anywhere}
 
-    font-weight: bold;
+.hidden{display:none!important}
 
-    color: #52d7ed;
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
 
-}
+.stat{background:white;padding:17px;border-radius:12px}
 
-.header-actions {
+.stat span{font-size:13px;color:#718096}
 
-    display: flex;
+.stat strong{display:block;color:#087e9b;font-size:24px;margin-top:5px}
 
-    gap: 10px;
+.subjects{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
 
-}
+.subject{background:white;padding:15px;border:2px solid transparent;border-radius:10px;text-align:center;cursor:pointer}
 
-button, select {
+.subject.active{border-color:#08a0bd}
 
-    cursor: pointer;
+.subject .emoji{font-size:27px}
 
-}
+.subject h3{font-size:14px;margin-top:5px}
 
-.language {
+.search{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:15px}
 
-    background: #087f9c;
+.documents{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 
-    color: white;
+.document{background:#f4f8fb;border:1px solid #e1eaf0;border-radius:10px;padding:14px;min-width:0}
 
-    border: none;
+.document strong{overflow-wrap:anywhere;display:block}
 
-    border-radius: 8px;
+.document small{display:block;color:#718096;margin:8px 0}
 
-    padding: 10px 15px;
+.actions{display:flex;gap:8px;flex-wrap:wrap}
 
-    font-size: 14px;
+.actions button{font-size:12px;padding:8px 11px}
 
-}
+.empty{text-align:center;color:#8796a5;padding:25px;grid-column:1/-1}
 
-.container {
+footer{text-align:center;padding:20px;color:#77889a}
 
-    max-width: 1150px;
+.auth-switch{display:flex;gap:8px;margin:16px 0}
 
-    margin: auto;
+.auth-switch button{flex:1}
 
-    padding: 25px 18px;
+@media(max-width:650px){
 
-}
+ .stats{grid-template-columns:1fr}
 
-.hero {
+ .subjects{grid-template-columns:repeat(2,1fr)}
 
-    background: linear-gradient(120deg, #164d7c, #087e9b);
+ .documents{grid-template-columns:1fr}
 
-    color: white;
-
-    padding: 35px 25px;
-
-    border-radius: 16px;
-
-    margin-bottom: 25px;
-
-}
-
-.hero h1 {
-
-    font-size: 28px;
-
-    margin-bottom: 12px;
-
-}
-
-.hero p {
-
-    line-height: 1.8;
-
-    color: #d9f3ff;
-
-}
-
-.stats {
-
-    display: grid;
-
-    grid-template-columns: repeat(3, 1fr);
-
-    gap: 15px;
-
-    margin-bottom: 25px;
-
-}
-
-.stat {
-
-    background: white;
-
-    border-radius: 12px;
-
-    padding: 20px;
-
-    box-shadow: 0 3px 12px #00000008;
-
-}
-
-.stat span {
-
-    color: #68788b;
-
-    font-size: 14px;
-
-}
-
-.stat h2 {
-
-    color: #087e9b;
-
-    font-size: 28px;
-
-    margin-top: 10px;
-
-}
-
-.section-title {
-
-    margin-bottom: 18px;
-
-    color: #153d63;
-
-}
-
-.subjects {
-
-    display: grid;
-
-    grid-template-columns: repeat(4, 1fr);
-
-    gap: 15px;
-
-    margin-bottom: 25px;
-
-}
-
-.subject {
-
-    border: 2px solid transparent;
-
-    background: white;
-
-    border-radius: 12px;
-
-    padding: 22px 12px;
-
-    text-align: center;
-
-    cursor: pointer;
-
-    box-shadow: 0 3px 12px #00000008;
-
-    transition: .2s;
-
-}
-
-.subject:hover, .subject.active {
-
-    border-color: #08a0bd;
-
-    transform: translateY(-3px);
-
-}
-
-.subject .emoji {
-
-    font-size: 32px;
-
-    margin-bottom: 10px;
-
-}
-
-.subject h3 {
-
-    font-size: 15px;
-
-    color: #24496c;
-
-}
-
-.card {
-
-    background: white;
-
-    border-radius: 14px;
-
-    padding: 24px;
-
-    margin-bottom: 22px;
-
-    box-shadow: 0 3px 15px #00000008;
-
-}
-
-.card h2 {
-
-    font-size: 21px;
-
-    color: #164d7c;
-
-    margin-bottom: 20px;
-
-}
-
-label {
-
-    display: block;
-
-    font-size: 14px;
-
-    margin-bottom: 7px;
-
-    font-weight: bold;
-
-}
-
-input, select {
-
-    width: 100%;
-
-    padding: 12px;
-
-    margin-bottom: 16px;
-
-    border: 1px solid #d7e0e9;
-
-    border-radius: 8px;
-
-    font-size: 15px;
-
-    background: white;
-
-}
-
-.file-zone {
-
-    border: 2px dashed #9bbbc9;
-
-    background: #f6fbfd;
-
-    padding: 22px;
-
-    text-align: center;
-
-    border-radius: 10px;
-
-    margin-bottom: 16px;
-
-}
-
-.file-zone p {
-
-    color: #526d82;
-
-    margin-bottom: 12px;
-
-}
-
-.primary {
-
-    background: #087e9b;
-
-    color: white;
-
-    border: none;
-
-    border-radius: 8px;
-
-    padding: 12px 20px;
-
-    font-weight: bold;
-
-}
-
-.primary:hover {
-
-    background: #075e78;
-
-}
-
-.search-area {
-
-    display: grid;
-
-    grid-template-columns: 2fr 1fr;
-
-    gap: 12px;
-
-    margin-bottom: 15px;
-
-}
-
-.search-area input, .search-area select {
-
-    margin: 0;
-
-}
-
-.documents {
-
-    display: grid;
-
-    grid-template-columns: repeat(2, 1fr);
-
-    gap: 12px;
-
-}
-
-.document {
-
-    background: #f4f8fb;
-
-    border: 1px solid #e1eaf0;
-
-    border-radius: 10px;
-
-    padding: 15px;
-
-    display: flex;
-
-    flex-direction: column;
-
-    gap: 12px;
-
-    min-width: 0;
-
-}
-
-.document strong {
-
-    overflow-wrap: anywhere;
-
-}
-
-.document small {
-
-    color: #68788b;
-
-    line-height: 1.6;
-
-}
-
-.doc-actions {
-
-    display: flex;
-
-    gap: 8px;
-
-    flex-wrap: wrap;
-
-}
-
-.doc-actions button {
-
-    border: none;
-
-    padding: 8px 12px;
-
-    border-radius: 7px;
-
-    color: white;
-
-    font-size: 12px;
-
-}
-
-.download {
-
-    background: #164d7c;
-
-}
-
-.delete {
-
-    background: #dc4654;
-
-}
-
-.empty {
-
-    text-align: center;
-
-    color: #8796a5;
-
-    padding: 30px;
-
-    grid-column: 1 / -1;
-
-}
-
-footer {
-
-    text-align: center;
-
-    padding: 25px;
-
-    color: #77889a;
-
-}
-
-[dir="rtl"] {
-
-    font-family: Arial, sans-serif;
-
-}
-
-[dir="rtl"] .document {
-
-    text-align: right;
-
-}
-
-@media(max-width: 700px) {
-
-    .subjects {
-
-        grid-template-columns: repeat(2, 1fr);
-
-    }
-
-    .stats {
-
-        grid-template-columns: 1fr;
-
-    }
-
-    .documents {
-
-        grid-template-columns: 1fr;
-
-    }
-
-    .search-area {
-
-        grid-template-columns: 1fr;
-
-    }
-
-    header {
-
-        padding: 18px;
-
-    }
-
-    .hero h1 {
-
-        font-size: 23px;
-
-    }
+ .search{grid-template-columns:1fr}
 
 }
 
@@ -518,797 +120,1045 @@ footer {
 
 <header>
 
-    <div class="logo">📚 Study Library</div>
+ <div class="logo">📚 Study Library</div>
 
-    <div class="header-actions">
-
-        <button class="language" onclick="changeLanguage()">
-
-            العربية
-
-        </button>
-
-    </div>
+ <button class="secondary" onclick="changeLanguage()" id="langBtn">Français</button>
 
 </header>
 
 <main class="container">
 
-    <section class="hero">
+<!-- AUTH -->
 
-        <h1 id="welcome">Bienvenue dans votre bibliothèque !</h1>
+<section id="authSection" class="panel">
 
-        <p id="description">
+ <h1 id="authTitle">مرحباً بك في مكتبتك</h1>
 
-            Un espace pour organiser, conserver et partager
+ <p id="authDescription">أنشئ حساباً للوصول إلى ملفاتك من أي جهاز.</p>
 
-            vos ressources éducatives.
+ <div class="auth-switch">
 
-        </p>
+  <button class="primary" id="registerTab" onclick="setAuthMode('register')">إنشاء حساب</button>
 
-    </section>
+  <button class="secondary" id="loginTab" onclick="setAuthMode('login')">تسجيل الدخول</button>
 
-    <!-- Statistics -->
+ </div>
 
-    <section class="stats">
+ <div id="nameField">
 
-        <div class="stat">
+  <label id="nameLabel" for="fullName">الاسم الكامل</label>
 
-            <span id="labelFiles">Documents enregistrés</span>
+  <input id="fullName" type="text" autocomplete="name" placeholder="اكتب اسمك">
 
-            <h2 id="totalFiles">0</h2>
+ </div>
 
-        </div>
+ <label id="phoneLabel" for="phone">رقم الهاتف</label>
 
-        <div class="stat">
+ <input id="phone" type="tel" autocomplete="tel" placeholder="+222XXXXXXXX">
 
-            <span id="labelSubjects">Matières disponibles</span>
+ <label id="passwordLabel" for="password">كلمة المرور</label>
 
-            <h2 id="totalSubjects">0</h2>
+ <input id="password" type="password" autocomplete="current-password" placeholder="8 أحرف على الأقل">
 
-        </div>
+ <div id="otpFields" class="hidden">
 
-        <div class="stat">
+  <label id="otpLabel" for="otp">رمز التحقق SMS</label>
 
-            <span id="labelStorage">Espace utilisé</span>
+  <input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="رمز التحقق">
 
-            <h2 id="totalStorage">0 MB</h2>
+  <button class="primary" onclick="verifyPhone()" id="verifyBtn">تأكيد الرقم</button>
 
-        </div>
+ </div>
 
-    </section>
+ <button class="primary" id="mainAuthBtn" onclick="submitAuth()" style="width:100%;margin-top:16px">
 
-    <!-- Subjects -->
+  إنشاء حساب
 
-    <h2 class="section-title" id="subjectsTitle">
+ </button>
 
-        📖 Choisir une matière
+ <p id="authStatus" class="status" role="status"></p>
 
-    </h2>
+ <p class="muted" id="authNote">استخدم رقم الهاتف بالصيغة الدولية، مثال: +222XXXXXXXX.</p>
 
-    <section class="subjects">
+</section>
 
-        <div class="subject active" onclick="selectSubject('all',this)">
+<!-- APP -->
 
-            <div class="emoji">📚</div>
+<section id="appSection" class="hidden">
 
-            <h3 id="allText">Toutes les matières</h3>
+ <section class="hero">
 
-        </div>
+  <h1 id="welcome">مرحباً بك في مكتبتك الدراسية!</h1>
 
-        <div class="subject" onclick="selectSubject('math',this)">
+  <p id="userGreeting"></p>
 
-            <div class="emoji">➗</div>
+  <p id="description">ملفاتك محفوظة ويمكنك الوصول إليها من أي هاتف.</p>
 
-            <h3 id="mathText">Mathématiques</h3>
+  <button class="secondary" onclick="logoutUser()" id="logoutBtn">تسجيل الخروج</button>
 
-        </div>
+ </section>
 
-        <div class="subject" onclick="selectSubject('biology',this)">
+ <section class="stats">
 
-            <div class="emoji">🧬</div>
+  <div class="stat"><span id="filesLabel">عدد الملفات</span><strong id="totalFiles">0</strong></div>
 
-            <h3 id="biologyText">Sciences naturelles</h3>
+  <div class="stat"><span id="subjectsLabel">المواد المستخدمة</span><strong id="totalSubjects">0</strong></div>
 
-        </div>
+  <div class="stat"><span id="storageLabel">المساحة المستخدمة</span><strong id="totalStorage">0 MB</strong></div>
 
-        <div class="subject" onclick="selectSubject('physics',this)">
+ </section>
 
-            <div class="emoji">⚡</div>
+ <h2 id="subjectsTitle">📖 المواد الدراسية</h2>
 
-            <h3 id="physicsText">Physique</h3>
+ <section class="subjects">
 
-        </div>
+  <div class="subject active" onclick="selectSubject('all',this)">
 
-        <div class="subject" onclick="selectSubject('chemistry',this)">
+   <div class="emoji">📚</div><h3 id="allText">جميع المواد</h3>
 
-            <div class="emoji">🧪</div>
+  </div>
 
-            <h3 id="chemistryText">Chimie</h3>
+  <div class="subject" onclick="selectSubject('math',this)">
 
-        </div>
+   <div class="emoji">➗</div><h3 id="mathText">الرياضيات</h3>
 
-    </section>
+  </div>
 
-    <!-- Upload -->
+  <div class="subject" onclick="selectSubject('biology',this)">
 
-    <section class="card">
+   <div class="emoji">🧬</div><h3 id="biologyText">العلوم الطبيعية</h3>
 
-        <h2 id="uploadTitle">📂 Ajouter un document</h2>
+  </div>
 
-        <label id="nameLabel" for="docName">Nom du document</label>
+  <div class="subject" onclick="selectSubject('physics',this)">
 
-        <input type="text" id="docName"
+   <div class="emoji">⚡</div><h3 id="physicsText">الفيزياء</h3>
 
-               placeholder="Ex: Cours de mathématiques">
+  </div>
 
-        <label id="typeLabel" for="docSubject">
+  <div class="subject" onclick="selectSubject('chemistry',this)">
 
-            Choisir la matière
+   <div class="emoji">🧪</div><h3 id="chemistryText">الكيمياء</h3>
 
-        </label>
+  </div>
 
-        <select id="docSubject">
+ </section>
 
-            <option value="math">Mathématiques</option>
+ <section class="card">
 
-            <option value="biology">Sciences naturelles</option>
+  <h2 id="uploadTitle">📂 إضافة ملف جديد</h2>
 
-            <option value="physics">Physique</option>
+  <label id="docNameLabel" for="docName">اسم الملف</label>
 
-            <option value="chemistry">Chimie</option>
+  <input id="docName" type="text" placeholder="مثال: درس الجبر">
 
-        </select>
+  <label id="docSubjectLabel" for="docSubject">اختر المادة</label>
 
-        <div class="file-zone">
+  <select id="docSubject">
 
-            <p id="fileHint">
+   <option value="math">الرياضيات</option>
 
-                📁 Sélectionnez un fichier PDF, Word,
+   <option value="biology">العلوم الطبيعية</option>
 
-                PowerPoint ou une image.
+   <option value="physics">الفيزياء</option>
 
-            </p>
+   <option value="chemistry">الكيمياء</option>
 
-            <input type="file" id="docFile"
+  </select>
 
-                   accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.jpg,.jpeg,.png">
+  <label id="fileLabel" for="docFile">اختر الملف</label>
 
-        </div>
+  <input id="docFile" type="file"
 
-        <button class="primary" onclick="addDocument()" id="addButton">
+   accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.jpg,.jpeg,.png">
 
-            + Ajouter à la bibliothèque
+  <button class="primary" onclick="addDocument()" id="addBtn">+ إضافة إلى مكتبتي</button>
 
-        </button>
+  <p class="muted" id="uploadStatus">الحد الأقصى لحجم الملف 20 MB.</p>
 
-        <p id="status" style="margin-top:12px;color:#718096;font-size:13px">
+ </section>
 
-            Vos fichiers sont conservés dans ce navigateur.
+ <section class="card">
 
-        </p>
+  <h2 id="libraryTitle">📚 مكتبتي</h2>
 
-    </section>
+  <div class="search">
 
-    <!-- Library -->
+   <input id="search" type="search" placeholder="ابحث عن ملف..." oninput="displayDocuments()">
 
-    <section class="card">
+   <select id="filter" onchange="displayDocuments()">
 
-        <h2 id="libraryTitle">📚 Ma bibliothèque</h2>
+    <option value="all">جميع المواد</option>
 
-        <div class="search-area">
+    <option value="math">الرياضيات</option>
 
-            <input type="search" id="search"
+    <option value="biology">العلوم الطبيعية</option>
 
-                   placeholder="🔍 Rechercher..."
+    <option value="physics">الفيزياء</option>
 
-                   oninput="displayDocuments()">
+    <option value="chemistry">الكيمياء</option>
 
-            <select id="filter" onchange="displayDocuments()">
+   </select>
 
-                <option value="all">Toutes les matières</option>
+  </div>
 
-                <option value="math">Mathématiques</option>
+  <div id="documents" class="documents"></div>
 
-                <option value="biology">Sciences naturelles</option>
+ </section>
 
-                <option value="physics">Physique</option>
-
-                <option value="chemistry">Chimie</option>
-
-            </select>
-
-        </div>
-
-        <div class="documents" id="documents"></div>
-
-    </section>
+</section>
 
 </main>
 
-<footer id="footer">
-
-    Study Library © 2026 - Votre espace éducatif
-
-</footer>
+<footer id="footer">Study Library © 2026</footer>
 
 <script>
 
-// =====================================
+// ضع المفتاح العام Publishable key في السطر التالي.
 
-// LANGUAGE SYSTEM
+// لا تضع service_role key هنا.
 
-// =====================================
+const SUPABASE_URL = "https://somdyfncmcsppqjntuf.supabase.co";
 
-let currentLanguage = "fr";
+const SUPABASE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
 
-const translations = {
+const client = window.supabase.createClient(
 
-    fr: {
+ SUPABASE_URL,
 
-        welcome: "Bienvenue dans votre bibliothèque !",
+ SUPABASE_KEY
 
-        description: "Un espace pour organiser, conserver et partager vos ressources éducatives.",
+);
 
-        labelFiles: "Documents enregistrés",
+let currentUser = null;
 
-        labelSubjects: "Matières disponibles",
+let currentLanguage = "ar";
 
-        labelStorage: "Espace utilisé",
-
-        subjectsTitle: "📖 Choisir une matière",
-
-        allText: "Toutes les matières",
-
-        mathText: "Mathématiques",
-
-        biologyText: "Sciences naturelles",
-
-        physicsText: "Physique",
-
-        chemistryText: "Chimie",
-
-        uploadTitle: "📂 Ajouter un document",
-
-        nameLabel: "Nom du document",
-
-        typeLabel: "Choisir la matière",
-
-        fileHint: "📁 Sélectionnez un fichier PDF, Word, PowerPoint ou une image.",
-
-        addButton: "+ Ajouter à la bibliothèque",
-
-        libraryTitle: "📚 Ma bibliothèque",
-
-        search: "🔍 Rechercher...",
-
-        allFilter: "Toutes les matières",
-
-        saved: "Document ajouté avec succès !",
-
-        noFile: "Veuillez choisir un fichier !",
-
-        noName: "Entrez un nom valide.",
-
-        empty: "Aucun document trouvé.",
-
-        download: "Télécharger",
-
-        delete: "Supprimer",
-
-        confirm: "Voulez-vous supprimer ce document ?",
-
-        footer: "Study Library © 2026 - Votre espace éducatif",
-
-        error: "Erreur lors de l'enregistrement du fichier.",
-
-        quota: "Stockage insuffisant dans le navigateur."
-
-    },
-
-    ar: {
-
-        welcome: "مرحباً بك في مكتبتك الدراسية!",
-
-        description: "مساحة لتنظيم وحفظ ومشاركة المصادر التعليمية.",
-
-        labelFiles: "عدد الملفات المحفوظة",
-
-        labelSubjects: "المواد المتوفرة",
-
-        labelStorage: "المساحة المستخدمة",
-
-        subjectsTitle: "📖 اختر المادة الدراسية",
-
-        allText: "جميع المواد",
-
-        mathText: "الرياضيات",
-
-        biologyText: "العلوم الطبيعية",
-
-        physicsText: "الفيزياء",
-
-        chemistryText: "الكيمياء",
-
-        uploadTitle: "📂 إضافة ملف جديد",
-
-        nameLabel: "اسم الملف",
-
-        typeLabel: "اختر المادة",
-
-        fileHint: "📁 اختر ملف PDF أو Word أو PowerPoint أو صورة.",
-
-        addButton: "+ إضافة إلى المكتبة",
-
-        libraryTitle: "📚 مكتبتي الدراسية",
-
-        search: "🔍 ابحث عن ملف...",
-
-        allFilter: "جميع المواد",
-
-        saved: "تمت إضافة الملف بنجاح!",
-
-        noFile: "يرجى اختيار ملف!",
-
-        noName: "أدخل اسماً صالحاً.",
-
-        empty: "لا توجد ملفات.",
-
-        download: "تحميل",
-
-        delete: "حذف",
-
-        confirm: "هل تريد حذف هذا الملف؟",
-
-        footer: "Study Library © 2026 - مساحتك التعليمية",
-
-        error: "حدث خطأ أثناء حفظ الملف.",
-
-        quota: "مساحة التخزين في المتصفح غير كافية."
-
-    }
-
-};
-
-function t(key) {
-
-    return translations[currentLanguage][key];
-
-}
-
-function changeLanguage() {
-
-    currentLanguage = currentLanguage === "fr" ? "ar" : "fr";
-
-    document.documentElement.lang = currentLanguage;
-
-    document.documentElement.dir =
-
-        currentLanguage === "ar" ? "rtl" : "ltr";
-
-    document.querySelector(".language").textContent =
-
-        currentLanguage === "fr" ? "العربية" : "Français";
-
-    const keys = [
-
-        "welcome", "description", "labelFiles",
-
-        "labelSubjects", "labelStorage", "subjectsTitle",
-
-        "allText", "mathText", "biologyText", "physicsText",
-
-        "chemistryText", "uploadTitle", "nameLabel",
-
-        "typeLabel", "fileHint", "addButton",
-
-        "libraryTitle", "footer"
-
-    ];
-
-    keys.forEach(key => {
-
-        document.getElementById(key).textContent = t(key);
-
-    });
-
-    document.getElementById("search").placeholder = t("search");
-
-    document.getElementById("filter").options[0].text =
-
-        t("allFilter");
-
-    displayDocuments();
-
-}
-
-// =====================================
-
-// INDEXED DB
-
-// =====================================
-
-let db = null;
+let authMode = "register";
 
 let selectedSubject = "all";
 
-const request = indexedDB.open("StudyLibraryDatabase", 1);
+let documents = [];
 
-request.onupgradeneeded = function(event) {
+let pendingPhone = "";
 
-    const database = event.target.result;
+const subjects = {
 
-    if (!database.objectStoreNames.contains("documents")) {
+ math:{ar:"الرياضيات",fr:"Mathématiques"},
 
-        database.createObjectStore("documents", {
+ biology:{ar:"العلوم الطبيعية",fr:"Sciences naturelles"},
 
-            keyPath: "id",
+ physics:{ar:"الفيزياء",fr:"Physique"},
 
-            autoIncrement: true
-
-        });
-
-    }
+ chemistry:{ar:"الكيمياء",fr:"Chimie"}
 
 };
 
-request.onsuccess = function(event) {
+const words = {
 
-    db = event.target.result;
+ ar:{
 
-    displayDocuments();
+  authTitle:"مرحباً بك في مكتبتك",
+
+  authDescription:"أنشئ حساباً أو سجّل الدخول للوصول إلى ملفاتك من أي جهاز.",
+
+  register:"إنشاء حساب",login:"تسجيل الدخول",
+
+  name:"الاسم الكامل",phone:"رقم الهاتف",password:"كلمة المرور",
+
+  otp:"رمز التحقق SMS",verify:"تأكيد الرقم",
+
+  welcome:"مرحباً بك في مكتبتك الدراسية!",
+
+  description:"ملفاتك محفوظة ويمكنك الوصول إليها من أي هاتف.",
+
+  logout:"تسجيل الخروج",files:"عدد الملفات",
+
+  subjectsUsed:"المواد المستخدمة",storage:"المساحة المستخدمة",
+
+  subjectsTitle:"📖 المواد الدراسية",all:"جميع المواد",
+
+  upload:"📂 إضافة ملف جديد",docName:"اسم الملف",
+
+  chooseSubject:"اختر المادة",chooseFile:"اختر الملف",
+
+  add:"+ إضافة إلى مكتبتي",library:"📚 مكتبتي",
+
+  search:"ابحث عن ملف...",allFilter:"جميع المواد",
+
+  download:"تحميل",delete:"حذف",empty:"لا توجد ملفات.",
+
+  loading:"جارٍ تحميل الملفات...",saved:"تم حفظ الملف بنجاح.",
+
+  confirm:"هل تريد حذف هذا الملف؟",
+
+  badPhone:"أدخل رقم الهاتف بالصيغة الدولية، مثال +222XXXXXXXX.",
+
+  badName:"أدخل اسماً صحيحاً.",
+
+  badPassword:"كلمة المرور يجب أن تتكون من 8 أحرف على الأقل.",
+
+  noFile:"اختر ملفاً أولاً.",
+
+  tooLarge:"حجم الملف أكبر من 20 MB.",
+
+  uploading:"جارٍ رفع الملف...",
+
+  smsSent:"أدخل رمز التحقق الذي وصلك برسالة SMS.",
+
+  loginError:"تعذر تسجيل الدخول: ",
+
+  registerError:"تعذر إنشاء الحساب: ",
+
+  genericError:"حدث خطأ: ",
+
+  note:"استخدم رقم الهاتف بالصيغة الدولية، مثال: +222XXXXXXXX.",
+
+  uploadLimit:"الحد الأقصى لحجم الملف 20 MB.",
+
+  footer:"Study Library © 2026 - مكتبتك الدراسية"
+
+ },
+
+ fr:{
+
+  authTitle:"Bienvenue dans votre bibliothèque",
+
+  authDescription:"Créez un compte ou connectez-vous pour retrouver vos fichiers sur chaque appareil.",
+
+  register:"Créer un compte",login:"Se connecter",
+
+  name:"Nom complet",phone:"Numéro de téléphone",password:"Mot de passe",
+
+  otp:"Code de vérification SMS",verify:"Vérifier le numéro",
+
+  welcome:"Bienvenue dans votre bibliothèque !",
+
+  description:"Vos fichiers sont conservés et accessibles depuis chaque appareil.",
+
+  logout:"Déconnexion",files:"Nombre de fichiers",
+
+  subjectsUsed:"Matières utilisées",storage:"Espace utilisé",
+
+  subjectsTitle:"📖 Matières",all:"Toutes les matières",
+
+  upload:"📂 Ajouter un document",docName:"Nom du document",
+
+  chooseSubject:"Choisir la matière",chooseFile:"Choisir un fichier",
+
+  add:"+ Ajouter à ma bibliothèque",library:"📚 Ma bibliothèque",
+
+  search:"Rechercher un fichier...",allFilter:"Toutes les matières",
+
+  download:"Télécharger",delete:"Supprimer",empty:"Aucun fichier.",
+
+  loading:"Chargement des fichiers...",saved:"Fichier enregistré.",
+
+  confirm:"Voulez-vous supprimer ce fichier ?",
+
+  badPhone:"Entrez le numéro au format international, ex. +222XXXXXXXX.",
+
+  badName:"Entrez un nom valide.",
+
+  badPassword:"Le mot de passe doit contenir au moins 8 caractères.",
+
+  noFile:"Choisissez un fichier.",
+
+  tooLarge:"Le fichier dépasse 20 MB.",
+
+  uploading:"Téléversement du fichier...",
+
+  smsSent:"Entrez le code reçu par SMS.",
+
+  loginError:"Connexion impossible : ",
+
+  registerError:"Inscription impossible : ",
+
+  genericError:"Erreur : ",
+
+  note:"Utilisez le format international, exemple : +222XXXXXXXX.",
+
+  uploadLimit:"Taille maximale du fichier : 20 MB.",
+
+  footer:"Study Library © 2026 - Votre bibliothèque"
+
+ }
 
 };
 
-request.onerror = function() {
+function t(key){
 
-    document.getElementById("status").textContent =
-
-        t("error");
-
-};
-
-// =====================================
-
-// SUBJECT NAMES
-
-// =====================================
-
-function subjectName(subject) {
-
-    const names = {
-
-        math: "mathText",
-
-        biology: "biologyText",
-
-        physics: "physicsText",
-
-        chemistry: "chemistryText"
-
-    };
-
-    return t(names[subject]);
+ return words[currentLanguage][key] || key;
 
 }
 
-// =====================================
+function status(message){
 
-// ADD DOCUMENT
-
-// =====================================
-
-function addDocument() {
-
-    if (!db) {
-
-        alert(t("error"));
-
-        return;
-
-    }
-
-    const fileInput = document.getElementById("docFile");
-
-    const nameInput = document.getElementById("docName");
-
-    const file = fileInput.files[0];
-
-    if (!file) {
-
-        alert(t("noFile"));
-
-        return;
-
-    }
-
-    const allowedExtensions =
-
-        /\.(pdf|doc|docx|ppt|pptx|txt|jpg|jpeg|png)$/i;
-
-    if (!allowedExtensions.test(file.name)) {
-
-        alert("File type not supported.");
-
-        return;
-
-    }
-
-    const name = nameInput.value.trim() || file.name;
-
-    const subject = document.getElementById("docSubject").value;
-
-    const data = {
-
-        name: name,
-
-        originalName: file.name,
-
-        subject: subject,
-
-        size: file.size,
-
-        date: new Date().toLocaleDateString(),
-
-        content: file
-
-    };
-
-    const transaction = db.transaction(
-
-        ["documents"], "readwrite"
-
-    );
-
-    transaction.objectStore("documents").add(data);
-
-    transaction.oncomplete = function() {
-
-        nameInput.value = "";
-
-        fileInput.value = "";
-
-        document.getElementById("status").textContent = t("saved");
-
-        displayDocuments();
-
-    };
-
-    transaction.onerror = function() {
-
-        const error = transaction.error;
-
-        document.getElementById("status").textContent =
-
-            error && error.name === "QuotaExceededError"
-
-                ? t("quota")
-
-                : t("error");
-
-    };
+ document.getElementById("authStatus").textContent = message;
 
 }
 
-// =====================================
+function uploadStatus(message){
 
-// DISPLAY DOCUMENTS
-
-// =====================================
-
-function displayDocuments() {
-
-    if (!db) return;
-
-    const transaction = db.transaction(
-
-        ["documents"], "readonly"
-
-    );
-
-    transaction.objectStore("documents").getAll().onsuccess =
-
-    function(event) {
-
-        const files = event.target.result;
-
-        const search = document.getElementById("search")
-
-            .value.toLowerCase();
-
-        const filter = document.getElementById("filter").value;
-
-        const filtered = files.filter(file => {
-
-            const matchesName =
-
-                file.name.toLowerCase().includes(search);
-
-            const matchesFilter =
-
-                filter === "all" || file.subject === filter;
-
-            const matchesSelected =
-
-                selectedSubject === "all" ||
-
-                file.subject === selectedSubject;
-
-            return matchesName && matchesFilter && matchesSelected;
-
-        });
-
-        document.getElementById("totalFiles").textContent =
-
-            files.length;
-
-        document.getElementById("totalSubjects").textContent =
-
-            new Set(files.map(file => file.subject)).size;
-
-        const totalBytes = files.reduce(
-
-            (sum, file) => sum + file.size, 0
-
-        );
-
-        document.getElementById("totalStorage").textContent =
-
-            (totalBytes / (1024 * 1024)).toFixed(2) + " MB";
-
-        const container = document.getElementById("documents");
-
-        container.innerHTML = "";
-
-        if (filtered.length === 0) {
-
-            const empty = document.createElement("div");
-
-            empty.className = "empty";
-
-            empty.textContent = t("empty");
-
-            container.appendChild(empty);
-
-            return;
-
-        }
-
-        filtered.forEach(file => {
-
-            const card = document.createElement("div");
-
-            card.className = "document";
-
-            const title = document.createElement("strong");
-
-            title.textContent = "📄 " + file.name;
-
-            const details = document.createElement("small");
-
-            details.textContent =
-
-                subjectName(file.subject) + " • " +
-
-                file.date + " • " +
-
-                (file.size / 1024).toFixed(1) + " KB";
-
-            const actions = document.createElement("div");
-
-            actions.className = "doc-actions";
-
-            const downloadButton = document.createElement("button");
-
-            downloadButton.className = "download";
-
-            downloadButton.textContent = "⬇ " + t("download");
-
-            downloadButton.onclick = function() {
-
-                downloadDocument(file);
-
-            };
-
-            const deleteButton = document.createElement("button");
-
-            deleteButton.className = "delete";
-
-            deleteButton.textContent = "🗑 " + t("delete");
-
-            deleteButton.onclick = function() {
-
-                deleteDocument(file.id);
-
-            };
-
-            actions.append(downloadButton, deleteButton);
-
-            card.append(title, details, actions);
-
-            container.appendChild(card);
-
-        });
-
-    };
+ document.getElementById("uploadStatus").textContent = message;
 
 }
 
-// =====================================
+function normalizePhone(value){
 
-// SELECT SUBJECT
-
-// =====================================
-
-function selectSubject(subject, element) {
-
-    selectedSubject = subject;
-
-    document.querySelectorAll(".subject").forEach(item => {
-
-        item.classList.remove("active");
-
-    });
-
-    element.classList.add("active");
-
-    document.getElementById("filter").value = "all";
-
-    displayDocuments();
+ return value.trim().replace(/[\s()-]/g,"");
 
 }
 
-// =====================================
+function validPhone(phone){
 
-// DOWNLOAD DOCUMENT
-
-// =====================================
-
-function downloadDocument(file) {
-
-    const url = URL.createObjectURL(file.content);
-
-    const link = document.createElement("a");
-
-    link.href = url;
-
-    link.download = file.originalName;
-
-    document.body.appendChild(link);
-
-    link.click();
-
-    link.remove();
-
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+ return /^\+[1-9]\d{7,14}$/.test(phone);
 
 }
 
-// =====================================
+function setAuthMode(mode){
 
-// DELETE DOCUMENT
+ authMode = mode;
 
-// =====================================
+ document.getElementById("nameField").classList.toggle("hidden",mode==="login");
 
-function deleteDocument(id) {
+ document.getElementById("registerTab").className =
 
-    if (!confirm(t("confirm"))) return;
+  mode==="register" ? "primary" : "secondary";
 
-    const transaction = db.transaction(
+ document.getElementById("loginTab").className =
 
-        ["documents"], "readwrite"
+  mode==="login" ? "primary" : "secondary";
 
-    );
+ document.getElementById("mainAuthBtn").textContent =
 
-    transaction.objectStore("documents").delete(id);
+  mode==="register" ? t("register") : t("login");
 
-    transaction.oncomplete = function() {
+ document.getElementById("authTitle").textContent =
 
-        displayDocuments();
+  mode==="register" ? t("register") : t("login");
 
-    };
+ document.getElementById("otpFields").classList.add("hidden");
+
+ document.getElementById("authButtons")?.classList.remove("hidden");
+
+ status("");
 
 }
+
+function showAuth(){
+
+ document.getElementById("authSection").classList.remove("hidden");
+
+ document.getElementById("appSection").classList.add("hidden");
+
+}
+
+function showApp(){
+
+ document.getElementById("authSection").classList.add("hidden");
+
+ document.getElementById("appSection").classList.remove("hidden");
+
+ const name = currentUser.user_metadata?.full_name || "";
+
+ document.getElementById("userGreeting").textContent =
+
+  (currentLanguage==="ar" ? "مرحباً، " : "Bonjour, ") + name;
+
+ loadDocuments();
+
+}
+
+async function submitAuth(){
+
+ if(authMode==="register") return registerUser();
+
+ return loginUser();
+
+}
+
+// إنشاء حساب بالاسم والهاتف وكلمة المرور
+
+async function registerUser(){
+
+ const name = document.getElementById("fullName").value.trim();
+
+ const phone = normalizePhone(document.getElementById("phone").value);
+
+ const password = document.getElementById("password").value;
+
+ if(name.length<2){status(t("badName"));return;}
+
+ if(!validPhone(phone)){status(t("badPhone"));return;}
+
+ if(password.length<8){status(t("badPassword"));return;}
+
+ status("...");
+
+ const {data,error} = await client.auth.signUp({
+
+  phone,
+
+  password,
+
+  options:{data:{full_name:name}}
+
+ });
+
+ if(error){status(t("registerError")+error.message);return;}
+
+ pendingPhone = phone;
+
+ if(data.session){
+
+  currentUser = data.user;
+
+  showApp();
+
+  status("");
+
+ }else{
+
+  document.getElementById("otpFields").classList.remove("hidden");
+
+  document.getElementById("mainAuthBtn").classList.add("hidden");
+
+  status(t("smsSent"));
+
+ }
+
+}
+
+// تأكيد رمز SMS
+
+async function verifyPhone(){
+
+ const token = document.getElementById("otp").value.trim();
+
+ if(!token){status(t("smsSent"));return;}
+
+ const {data,error} = await client.auth.verifyOtp({
+
+  phone:pendingPhone,
+
+  token,
+
+  type:"sms"
+
+ });
+
+ if(error){status(t("genericError")+error.message);return;}
+
+ currentUser = data.user;
+
+ showApp();
+
+}
+
+// تسجيل الدخول
+
+async function loginUser(){
+
+ const phone = normalizePhone(document.getElementById("phone").value);
+
+ const password = document.getElementById("password").value;
+
+ if(!validPhone(phone)){status(t("badPhone"));return;}
+
+ if(!password){status(t("badPassword"));return;}
+
+ status("...");
+
+ const {data,error} = await client.auth.signInWithPassword({
+
+  phone,password
+
+ });
+
+ if(error){status(t("loginError")+error.message);return;}
+
+ currentUser = data.user;
+
+ showApp();
+
+}
+
+// تسجيل الخروج
+
+async function logoutUser(){
+
+ const {error} = await client.auth.signOut();
+
+ if(error){uploadStatus(error.message);return;}
+
+ currentUser = null;
+
+ documents = [];
+
+ showAuth();
+
+ setAuthMode("login");
+
+}
+
+// رفع ملف
+
+async function addDocument(){
+
+ if(!currentUser){uploadStatus("سجّل الدخول أولاً.");return;}
+
+ const file = document.getElementById("docFile").files[0];
+
+ const name = document.getElementById("docName").value.trim();
+
+ const subject = document.getElementById("docSubject").value;
+
+ if(!file){uploadStatus(t("noFile"));return;}
+
+ const allowed = /\.(pdf|doc|docx|ppt|pptx|txt|jpg|jpeg|png)$/i;
+
+ if(!allowed.test(file.name)){
+
+  uploadStatus("نوع الملف غير مدعوم.");
+
+  return;
+
+ }
+
+ if(file.size>20*1024*1024){
+
+  uploadStatus(t("tooLarge"));
+
+  return;
+
+ }
+
+ const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+
+ const path = currentUser.id + "/" + crypto.randomUUID() + "-" + safeName;
+
+ uploadStatus(t("uploading"));
+
+ const {error:uploadError} = await client.storage
+
+  .from("study-files")
+
+  .upload(path,file,{upsert:false});
+
+ if(uploadError){
+
+  uploadStatus(t("genericError")+uploadError.message);
+
+  return;
+
+ }
+
+ const {error:insertError} = await client
+
+  .from("documents")
+
+  .insert({
+
+   user_id:currentUser.id,
+
+   name:name || file.name,
+
+   original_name:file.name,
+
+   subject,
+
+   storage_path:path,
+
+   size:file.size
+
+  });
+
+ if(insertError){
+
+  await client.storage.from("study-files").remove([path]);
+
+  uploadStatus(t("genericError")+insertError.message);
+
+  return;
+
+ }
+
+ document.getElementById("docName").value="";
+
+ document.getElementById("docFile").value="";
+
+ uploadStatus(t("saved"));
+
+ await loadDocuments();
+
+}
+
+// تحميل ملفات المستخدم من قاعدة البيانات
+
+async function loadDocuments(){
+
+ if(!currentUser)return;
+
+ const container = document.getElementById("documents");
+
+ container.textContent = t("loading");
+
+ const {data,error} = await client
+
+  .from("documents")
+
+  .select("*")
+
+  .order("created_at",{ascending:false});
+
+ if(error){
+
+  container.textContent = t("genericError")+error.message;
+
+  return;
+
+ }
+
+ documents = data || [];
+
+ displayDocuments();
+
+}
+
+// عرض الملفات
+
+function displayDocuments(){
+
+ const container = document.getElementById("documents");
+
+ if(!container)return;
+
+ const search = document.getElementById("search").value.toLowerCase();
+
+ const filter = document.getElementById("filter").value;
+
+ const filtered = documents.filter(file=>{
+
+  return file.name.toLowerCase().includes(search)
+
+   && (filter==="all" || file.subject===filter)
+
+   && (selectedSubject==="all" || file.subject===selectedSubject);
+
+ });
+
+ document.getElementById("totalFiles").textContent=documents.length;
+
+ document.getElementById("totalSubjects").textContent=
+
+  new Set(documents.map(f=>f.subject)).size;
+
+ const bytes=documents.reduce((sum,f)=>sum+Number(f.size),0);
+
+ document.getElementById("totalStorage").textContent=
+
+  (bytes/1048576).toFixed(2)+" MB";
+
+ container.replaceChildren();
+
+ if(!filtered.length){
+
+  const empty=document.createElement("div");
+
+  empty.className="empty";
+
+  empty.textContent=t("empty");
+
+  container.appendChild(empty);
+
+  return;
+
+ }
+
+ filtered.forEach(file=>{
+
+  const card=document.createElement("article");
+
+  card.className="document";
+
+  const title=document.createElement("strong");
+
+  title.textContent="📄 "+file.name;
+
+  const details=document.createElement("small");
+
+  details.textContent=
+
+   subjects[file.subject][currentLanguage]+" • "+
+
+   new Date(file.created_at).toLocaleDateString();
+
+  const actions=document.createElement("div");
+
+  actions.className="actions";
+
+  const download=document.createElement("button");
+
+  download.className="primary";
+
+  download.textContent="⬇ "+t("download");
+
+  download.onclick=()=>downloadDocument(file);
+
+  const remove=document.createElement("button");
+
+  remove.className="danger";
+
+  remove.textContent="🗑 "+t("delete");
+
+  remove.onclick=()=>deleteDocument(file);
+
+  actions.append(download,remove);
+
+  card.append(title,details,actions);
+
+  container.appendChild(card);
+
+ });
+
+}
+
+// تنزيل الملف الخاص بالمستخدم
+
+async function downloadDocument(file){
+
+ const {data,error} = await client.storage
+
+  .from("study-files")
+
+  .createSignedUrl(file.storage_path,60);
+
+ if(error){
+
+  alert(t("genericError")+error.message);
+
+  return;
+
+ }
+
+ const link=document.createElement("a");
+
+ link.href=data.signedUrl;
+
+ link.download=file.original_name;
+
+ link.target="_blank";
+
+ document.body.appendChild(link);
+
+ link.click();
+
+ link.remove();
+
+}
+
+// حذف الملف
+
+async function deleteDocument(file){
+
+ if(!confirm(t("confirm")))return;
+
+ uploadStatus("...");
+
+ const {error:storageError} = await client.storage
+
+  .from("study-files")
+
+  .remove([file.storage_path]);
+
+ if(storageError){
+
+  uploadStatus(t("genericError")+storageError.message);
+
+  return;
+
+ }
+
+ const {error:dbError} = await client
+
+  .from("documents")
+
+  .delete()
+
+  .eq("id",file.id);
+
+ if(dbError){
+
+  uploadStatus(t("genericError")+dbError.message);
+
+  return;
+
+ }
+
+ uploadStatus(t("delete")+" ✓");
+
+ await loadDocuments();
+
+}
+
+// اختيار المادة
+
+function selectSubject(subject,element){
+
+ selectedSubject=subject;
+
+ document.querySelectorAll(".subject").forEach(el=>el.classList.remove("active"));
+
+ element.classList.add("active");
+
+ document.getElementById("filter").value="all";
+
+ displayDocuments();
+
+}
+
+// تبديل اللغة
+
+function changeLanguage(){
+
+ currentLanguage=currentLanguage==="ar"?"fr":"ar";
+
+ document.documentElement.lang=currentLanguage;
+
+ document.documentElement.dir=currentLanguage==="ar"?"rtl":"ltr";
+
+ document.getElementById("langBtn").textContent=
+
+  currentLanguage==="ar"?"Français":"العربية";
+
+ const ids = {
+
+  welcome:"welcome",description:"description",
+
+  logout:"logoutBtn",files:"filesLabel",
+
+  subjectsUsed:"subjectsLabel",storage:"storageLabel",
+
+  subjectsTitle:"subjectsTitle",all:"allText",
+
+  upload:"uploadTitle",docName:"docNameLabel",
+
+  chooseSubject:"docSubjectLabel",chooseFile:"fileLabel",
+
+  add:"addBtn",library:"libraryTitle",footer:"footer"
+
+ };
+
+ Object.entries(ids).forEach(([key,id])=>{
+
+  document.getElementById(id).textContent=t(key);
+
+ });
+
+ document.getElementById("search").placeholder=t("search");
+
+ document.getElementById("filter").options[0].text=t("allFilter");
+
+ document.getElementById("authDescription").textContent=t("authDescription");
+
+ document.getElementById("nameLabel").textContent=t("name");
+
+ document.getElementById("phoneLabel").textContent=t("phone");
+
+ document.getElementById("passwordLabel").textContent=t("password");
+
+ document.getElementById("otpLabel").textContent=t("otp");
+
+ document.getElementById("verifyBtn").textContent=t("verify");
+
+ document.getElementById("authNote").textContent=t("note");
+
+ document.getElementById("registerTab").textContent=t("register");
+
+ document.getElementById("loginTab").textContent=t("login");
+
+ document.getElementById("docSubject").options[0].text=subjects.math[currentLanguage];
+
+ document.getElementById("docSubject").options[1].text=subjects.biology[currentLanguage];
+
+ document.getElementById("docSubject").options[2].text=subjects.physics[currentLanguage];
+
+ document.getElementById("docSubject").options[3].text=subjects.chemistry[currentLanguage];
+
+ document.getElementById("filter").options[1].text=subjects.math[currentLanguage];
+
+ document.getElementById("filter").options[2].text=subjects.biology[currentLanguage];
+
+ document.getElementById("filter").options[3].text=subjects.physics[currentLanguage];
+
+ document.getElementById("filter").options[4].text=subjects.chemistry[currentLanguage];
+
+ ["mathText","biologyText","physicsText","chemistryText"].forEach((id,i)=>{
+
+  const keys=["math","biology","physics","chemistry"];
+
+  document.getElementById(id).textContent=subjects[keys[i]][currentLanguage];
+
+ });
+
+ setAuthMode(authMode);
+
+ if(currentUser){
+
+  const name=currentUser.user_metadata?.full_name || "";
+
+  document.getElementById("userGreeting").textContent=
+
+   (currentLanguage==="ar"?"مرحباً، ":"Bonjour, ")+name;
+
+ }
+
+ displayDocuments();
+
+}
+
+// بدء الموقع واستعادة جلسة الدخول
+
+async function initialize(){
+
+ if(SUPABASE_KEY==="PASTE_YOUR_PUBLISHABLE_KEY_HERE"){
+
+  status("أضف Publishable key الخاص بمشروع Supabase أولاً.");
+
+  return;
+
+ }
+
+ const {data,error}=await client.auth.getSession();
+
+ if(error){
+
+  status(t("genericError")+error.message);
+
+  return;
+
+ }
+
+ currentUser=data.session?.user || null;
+
+ if(currentUser)showApp();
+
+ else showAuth();
+
+ client.auth.onAuthStateChange((_event,session)=>{
+
+  currentUser=session?.user || null;
+
+  if(currentUser)showApp();
+
+  else showAuth();
+
+ });
+
+}
+
+initialize();
 
 </script>
 
